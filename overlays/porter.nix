@@ -28,7 +28,7 @@ final: prev: {
       mkdir -p $out/share/porter/runtimes
       
       # Install porter binaries
-      ${if prev.stdenv.isDarwin then ''
+      ${if prev.stdenv.hostPlatform.isDarwin then ''
         # macOS
         # Copy the raw binary to libexec (unwrapped version for internal use)
         cp ${porterDarwin} $out/libexec/porter/porter-unwrapped

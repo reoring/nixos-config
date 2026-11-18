@@ -383,16 +383,16 @@ files in `~/.ssh` manually.
 > For Nvidia cards, select the second option, `nomodeset`, when booting the installer, or you will see a blank screen.
 
 > [!WARNING]
-> The NixOS host in this repository is still a template: `hosts/nixos/default.nix`
-> and `modules/nixos/disk-config.nix` contain `%HOST%`, `%INTERFACE%`, and
-> `%DISK%` placeholders. `nixosConfigurations.*` cannot evaluate until they are
-> replaced with the real hostname, interface, and disk. There is no `install` app.
+> The NixOS host is a working template, not a deployed machine: it defaults to
+> hostname `nixos` and install target `/dev/vdb` (a VM disk). Change the device in
+> `modules/nixos/disk-config.nix` (bare metal: `/dev/nvme0n1`, `/dev/sda`) and the
+> hostname in `hosts/nixos/default.nix` before installing.
 
 > [!CAUTION]
 > `disko` reformats the target drive to `ext4`.
 
 ```sh
-# after replacing the placeholders, from a NixOS installer with disko:
+# from a NixOS installer with disko:
 sudo SSH_AUTH_SOCK=$SSH_AUTH_SOCK nix run .#build-switch
 ```
 

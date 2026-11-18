@@ -29,13 +29,10 @@ let user = "reoring";
   # Set your time zone.
   time.timeZone = "America/New_York";
 
-  # The global useDHCP flag is deprecated, therefore explicitly set to false here.
-  # Per-interface useDHCP will be mandatory in the future, so this generated config
-  # replicates the default behaviour.
+  # `networking.useDHCP` already defaults to true, so DHCP runs on every
+  # interface without naming one. Only the hostname needs setting.
   networking = {
-    hostName = "%HOST%"; # Define your hostname.
-    useDHCP = false;
-    interfaces."%INTERFACE%".useDHCP = true;
+    hostName = "nixos";
   };
 
   # package/substituters/keys/experimental-features come from
@@ -76,7 +73,6 @@ let user = "reoring";
       # '';
 
       # LightDM Display Manager
-      displayManager.defaultSession = "none+bspwm";
       displayManager.lightdm = {
         enable = true;
         greeters.slick.enable = true;
@@ -89,12 +85,16 @@ let user = "reoring";
       };
 
       # Turn Caps Lock into Ctrl
-      layout = "us";
-      xkbOptions = "ctrl:nocaps";
-
-      # Better support for general peripherals
-      libinput.enable = true;
+      xkb = {
+        layout = "us";
+        options = "ctrl:nocaps";
+      };
     };
+
+    # Renamed out of services.xserver.*
+    displayManager.defaultSession = "none+bspwm";
+    # Better support for general peripherals
+    libinput.enable = true;
 
     # Let's be able to SSH into this machine
     openssh.enable = true;
@@ -234,7 +234,7 @@ let user = "reoring";
 
   # Video support
   hardware = {
-    opengl.enable = true;
+    graphics.enable = true;
     # nvidia.modesetting.enable = true;
 
     # Enable Xbox support
@@ -287,12 +287,12 @@ let user = "reoring";
     jetbrains-mono
     font-awesome
     noto-fonts
-    noto-fonts-emoji
+    noto-fonts-color-emoji
   ];
 
   environment.systemPackages = with pkgs; [
     agenix.packages."${pkgs.stdenv.hostPlatform.system}".default # "x86_64-linux"
-    gitAndTools.gitFull
+    git
     inetutils
   ];
 

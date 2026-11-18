@@ -6,20 +6,24 @@ let
   shared-programs = import ../shared/home-manager.nix { inherit config pkgs lib; };
   shared-files = import ../shared/files.nix { inherit config pkgs; };
 
-  polybar-user_modules = builtins.readFile (pkgs.substituteAll {
-    src = ./config/polybar/user_modules.ini;
-    packages = "${xdg_configHome}/polybar/bin/check-nixos-updates.sh";
-    searchpkgs = "${xdg_configHome}/polybar/bin/search-nixos-updates.sh";
-    launcher = "${xdg_configHome}/polybar/bin/launcher.sh";
-    powermenu = "${xdg_configHome}/rofi/bin/powermenu.sh";
-    calendar = "${xdg_configHome}/polybar/bin/popup-calendar.sh";
-  });
+  # Pure string substitution: reading a derivation with `builtins.readFile`
+  # forces an eval-time build of a foreign-system derivation, so keep the
+  # substitutions in Nix.
+  polybar-user_modules = lib.replaceStrings
+    [ "@packages@" "@searchpkgs@" "@launcher@" "@powermenu@" "@calendar@" ]
+    [
+      "${xdg_configHome}/polybar/bin/check-nixos-updates.sh"
+      "${xdg_configHome}/polybar/bin/search-nixos-updates.sh"
+      "${xdg_configHome}/polybar/bin/launcher.sh"
+      "${xdg_configHome}/polybar/bin/powermenu.sh"
+      "${xdg_configHome}/polybar/bin/popup-calendar.sh"
+    ]
+    (builtins.readFile ./config/polybar/user_modules.ini);
 
-  polybar-config = pkgs.substituteAll {
-    src = ./config/polybar/config.ini;
-    font0 = "DejaVu Sans:size=12;3";
-    font1 = "feather:size=12;3"; # from overlay
-  };
+  polybar-config = pkgs.writeText "polybar-config.ini" (lib.replaceStrings
+    [ "@font0@" "@font1@" ]
+    [ "DejaVu Sans:size=12;3" "feather:size=12;3" ] # feather-font from overlay
+    (builtins.readFile ./config/polybar/config.ini));
 
   polybar-modules = builtins.readFile ./config/polybar/modules.ini;
   polybar-bars = builtins.readFile ./config/polybar/bars.ini;
@@ -41,12 +45,14 @@ in
     enable = true;
     iconTheme = {
       name = "Adwaita-dark";
-      package = pkgs.gnome.adwaita-icon-theme;
+      package = pkgs.adwaita-icon-theme;
     };
     theme = {
       name = "Adwaita-dark";
-      package = pkgs.gnome.adwaita-icon-theme;
+      package = pkgs.adwaita-icon-theme;
     };
+    # Keep the pre-26.05 behavior explicitly (silences the home-manager warning).
+    gtk4.theme = config.gtk.theme;
   };
 
   # Screen lock
@@ -114,6 +120,9 @@ in
     };
   };
 
-  programs = shared-programs // { gpg.enable = true; };
+  # `programs.gpg` would also manage ~/.gnupg/gpg.conf, which conflicts with the
+  # shared static file (modules/shared/files.nix). Keep the shared file, as on
+  # macOS, and let the module stay off.
+  programs = shared-programs;
 
 }

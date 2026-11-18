@@ -4,7 +4,8 @@ _: {
   disko.devices = {
     disk = {
       vdb = {
-        device = "/dev/%DISK%";
+        # Change before installing: bare metal uses /dev/nvme0n1 or /dev/sda.
+        device = "/dev/vdb";
         type = "disk";
         content = {
           type = "gpt";
