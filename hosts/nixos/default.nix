@@ -38,19 +38,14 @@ let user = "reoring";
     interfaces."%INTERFACE%".useDHCP = true;
   };
 
+  # package/substituters/keys/experimental-features come from
+  # modules/shared/default.nix; only host-specific bits live here.
   nix = {
     nixPath = [ "nixos-config=/home/${user}/.local/share/src/nixos-config:/etc/nixos" ];
     settings = {
       allowed-users = [ "${user}" ];
       trusted-users = [ "@admin" "${user}" ];
-      substituters = [ "https://nix-community.cachix.org" "https://cache.nixos.org" ];
-      trusted-public-keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
     };
-
-    package = pkgs.nix;
-    extraOptions = ''
-      experimental-features = nix-command flakes
-    '';
   };
 
   # Manages keys and such

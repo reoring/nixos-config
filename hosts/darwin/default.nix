@@ -25,35 +25,30 @@ in
   # changed from 30000 to 350; tell nix-darwin to use the actual GID.
   ids.gids.nixbld = 350;
 
-  # Setup user, packages, programs
+  # Setup user, packages, programs.
+  # package/substituters/keys/experimental-features come from
+  # modules/shared/default.nix; only host-specific bits live here.
   nix = {
-    package = pkgs.nix;
-    settings = {
-      trusted-users = [ "@admin" "${user}" ];
-      substituters = [ "https://nix-community.cachix.org" "https://cache.nixos.org" ];
-      trusted-public-keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
-    };
+    settings.trusted-users = [ "@admin" "${user}" ];
 
     gc = {
       automatic = true;
       interval = { Weekday = 0; Hour = 2; Minute = 0; };
       options = "--delete-older-than 30d";
     };
-
-    extraOptions = ''
-      experimental-features = nix-command flakes
-    '';
   };
 
   # Turn off NIX_PATH warnings now that we're using flakes
   system.checks.verifyNixPath = false;
 
-  # Load configuration that is shared across systems
+  # Shared packages are installed once, by Home Manager
+  # (modules/darwin/packages.nix). Only tools that system-level agents need
+  # directly belong here.
   environment.systemPackages = with pkgs; [
     emacsBuild
     agenix.packages."${pkgs.stdenv.hostPlatform.system}".default
     devbox
-  ] ++ (import ../../modules/shared/packages.nix { inherit pkgs; });
+  ];
 
   launchd.user.agents.emacs.path = [ config.environment.systemPath ];
   launchd.user.agents.emacs.serviceConfig = {

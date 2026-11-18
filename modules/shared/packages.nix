@@ -122,6 +122,10 @@ with pkgs; [
 
   # LLM
   ollama
+  # Claude Code / Codex CLI: pinned nixpkgs builds instead of the impure
+  # `npm install -g ...@latest` activation hooks.
+  claude-code
+  codex
 
   # Rust things
   rustup

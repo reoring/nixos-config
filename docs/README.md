@@ -1,6 +1,4 @@
-# General Purpose Nix Configuration (macOS + NixOS)
-[![Build Starter Template](https://github.com/dustinlyons/nixos-config/actions/workflows/build.yml/badge.svg)](https://github.com/dustinlyons/nixos-config/actions/workflows/build.yml)
-[![Statix Lint](https://github.com/dustinlyons/nixos-config/actions/workflows/lint.yml/badge.svg)](https://github.com/dustinlyons/nixos-config/actions/workflows/lint.yml)
+# reoring's Nix Configuration (macOS + NixOS)
 
 ## Overview
 Hey, you made it! Welcome. 🤓
@@ -16,24 +14,18 @@ Check out the step-by-step commands below to get started!
 
 ## Table of Contents
 
-- [Nix Config for macOS + NixOS](#nix-config-for-macos--nixos)
+- [reoring's Nix Configuration (macOS + NixOS)](#reorings-nix-configuration-macos--nixos)
   - [Overview](#overview)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
-  - [Testimonials](#testimonials)
-  - [Videos](#videos)
-    - [macOS](#macos)
-      - [Updating dependencies with one command](#updating-dependencies-with-one-command)
-      - [Instant Emacs 29 thanks to daemon mode](#instant-emacs-29-thanks-to-daemon-mode)
-    - [NixOS](#nixos)
   - [Disclaimer](#disclaimer)
   - [Layout](#layout)
   - [Installing](#installing)
     - [For macOS (February 2025)](#for-macos-feburary-2025)
       - [1. Install dependencies](#1-install-dependencies)
       - [2. Install Nix](#2-install-nix)
-      - [3. Initialize a starter template](#3-initialize-a-starter-template)
-      - [4. Make apps executable](#4-make-apps-executable)
+      - [3. Clone this repository](#3-clone-this-repository)
+      - [4. Apps are already executable](#4-apps-are-already-executable)
       - [5. Apply your current user info](#5-apply-your-current-user-info)
       - [6. Decide what packages to install](#6-decide-what-packages-to-install)
       - [7. Review your shell configuration](#7-review-your-shell-configuration)
@@ -57,8 +49,6 @@ Check out the step-by-step commands below to get started!
   - [Appendix](#appendix)
     - [Why Nix Flakes](#why-nix-flakes)
     - [NixOS Components](#nixos-components)
-    - [Support](#support)
-    - [Stars](#stars)
 
 
 
@@ -75,41 +65,10 @@ Check out the step-by-step commands below to get started!
 - **Super Fast Emacs**: Bleeding edge Emacs that fixes itself, thanks to a [community overlay](https://github.com/nix-community/emacs-overlay)
 - **Built In Home Manager**: `home-manager` module for seamless configuration (no extra clunky CLI steps)
 - **NixOS Environment**: Extensively configured NixOS including clean aesthetic + window animations
-- **Nix Overlays**: [Auto-loading of Nix overlays](https://github.com/dustinlyons/nixos-config/tree/main/overlays): drop a file in a dir and it runs _(great for patches!)_
+- **Nix Overlays**: [Auto-loading of local overlays](../overlays): drop a file in a dir and it runs _(great for patches!)_
 - **Declarative Sync**: No-fuss Syncthing: managed keys, certs, and configuration across all platforms
-- **Emacs Literate Configuration**: [Large Emacs literate configuration](https://github.com/dustinlyons/nixos-config/blob/main/modules/shared/config/emacs/config.org) to explore (if that's your thing)
+- **Emacs Literate Configuration**: [Large Emacs literate configuration](../modules/shared/config/emacs/config.org) to explore (if that's your thing)
 - **Simplicity and Readability**: Optimized for simplicity and readability in all cases, not small files everywhere
-- **Backed by Continuous Integration**: Flake auto updates weekly if changes don't break starter build
-
-## Testimonials
-
-![Screenshot 2024-10-31 at 9 32 38 AM](https://github.com/user-attachments/assets/0fb34422-adcb-41e3-b6a8-dcfebf0f40b8)
-
-![Screenshot 2024-10-31 at 11 07 07 AM](https://github.com/user-attachments/assets/53873d42-de6e-4368-9184-c9b71b6ebd01)
-
-![Screenshot 2024-10-31 at 9 33 27 AM](https://github.com/user-attachments/assets/eaf19ca6-2fb9-4536-98b6-8df70aa04039)
-
-![Screenshot 2024-10-31 at 11 00 11 AM](https://github.com/user-attachments/assets/8f306a62-5a89-4f10-ab08-c151e7951c27)
-
-![Screenshot 2025-01-28 at 1 56 59 PM](https://github.com/user-attachments/assets/14d29d81-53b1-4e0e-b8f7-189677e3a36c)
-
-## Videos
-### macOS
-#### Updating dependencies with one command
-https://github.com/dustinlyons/nixos-config/assets/1292576/2168d482-6eea-4b51-adc1-2ef1291b6598
-
-#### Instant Emacs 29 thanks to daemon mode
-- **GUI**
-
-https://github.com/dustinlyons/nixos-config/assets/1292576/66001066-2bbf-4492-bc9e-60ea1abeb987
-
-- **Terminal**
-
-https://github.com/dustinlyons/nixos-config/assets/1292576/d96f59ce-f540-4f14-bc61-6126a74f9f52
-
-### NixOS
-
-https://github.com/dustinlyons/nixos-config/assets/1292576/fa54a87f-5971-41ee-98ce-09be048018b8
 
 ## Disclaimer
 Installing Nix on macOS will create an entirely separate volume. It may exceed many gigabytes in size. 
@@ -125,8 +84,8 @@ Some folks don't like this. If this is you, turn back now!
 ├── apps         # Nix commands used to bootstrap and build configuration
 ├── hosts        # Host-specific configuration
 ├── modules      # macOS and nix-darwin, NixOS, and shared configuration
-├── overlays     # Drop an overlay file in this dir, and it runs. So far, mainly patches.
-├── templates    # Starter versions of this configuration
+├── overlays     # Drop a local overlay file in this dir, and it runs (input-derived overlays live in flake.nix)
+├── tools        # Standalone helpers (AquaSKK guard, Herdr IME updater)
 ```
 
 ## Installing
@@ -176,29 +135,17 @@ After installation, open a new terminal session to make the `nix` executable ava
 >
 > If you haven't upgraded to macOS Sequioa yet, read this article: [Nix Support for macOS Sequioa](https://determinate.systems/posts/nix-support-for-macos-sequoia/).
 
-### 3. Initialize a starter template
-*Choose one of two options*
-
-**Simplified version without secrets management**
-* Great for beginners, enables you to get started quickly and test out Nix.
-* Forgoing secrets just means you must configure apps that depend on keys, passwords, etc., yourself.
-* You can always add secrets later.
-
+### 3. Clone this repository
 ```sh
-mkdir -p nixos-config && cd nixos-config && nix flake --extra-experimental-features 'nix-command flakes' init -t github:dustinlyons/nixos-config#starter
+git clone https://github.com/reoring/nixos-config.git nixos-config
+cd nixos-config
 ```
-**Full version with secrets management**
-* Choose this to add more moving parts for a 100% declarative configuration.
-* This template offers you a place to keep passwords, private keys, etc. *as part of your configuration*.
+Secrets management (`nix-secrets`) is already wired in, so there is no
+"without secrets" variant to choose.
 
-```sh
-mkdir -p nixos-config && cd nixos-config && nix flake --extra-experimental-features 'nix-command flakes' init -t github:dustinlyons/nixos-config#starter-with-secrets
-```
-
-### 4. Make [apps](https://github.com/dustinlyons/nixos-config/tree/main/apps) executable
-```sh
-find apps/$(uname -m | sed 's/arm64/aarch64/')-darwin -type f \( -name apply -o -name build -o -name build-switch -o -name create-keys -o -name copy-keys -o -name check-keys -o -name rollback \) -exec chmod +x {} \;
-```
+### 4. Apps are already executable
+The scripts under `apps/` are committed with the executable bit set (mode 755).
+If you add a new one, `chmod +x` it and `git add` the mode change.
 
 ### 5. Apply your current user info
 Run this Nix command to replace stub values with your system properties, username, full name, and email.
@@ -216,17 +163,17 @@ You can search for packages on the [official NixOS website](https://search.nixos
 
 **Review these files**
 
-* [`modules/darwin/casks.nix`](https://github.com/dustinlyons/nixos-config/blob/main/modules/darwin/casks.nix)
-* [`modules/darwin/packages.nix`](https://github.com/dustinlyons/nixos-config/blob/main/modules/darwin/packages.nix)
-* [`modules/shared/packages.nix`](https://github.com/dustinlyons/nixos-config/blob/main/modules/shared/packages.nix)
+* [`modules/darwin/casks.nix`](../modules/darwin/casks.nix)
+* [`modules/darwin/packages.nix`](../modules/darwin/packages.nix)
+* [`modules/shared/packages.nix`](../modules/shared/packages.nix)
 
 ### 7. Review your shell configuration
 Add anything from your existing `~/.zshrc`, or just review the new configuration.
 
 **Review these files**
 
-* [`modules/darwin/home-manager`](https://github.com/dustinlyons/nixos-config/blob/main/modules/darwin/home-manager.nix)
-* [`modules/shared/home-manager`](https://github.com/dustinlyons/nixos-config/blob/main/modules/shared/home-manager.nix)
+* [`modules/darwin/home-manager.nix`](../modules/darwin/home-manager.nix)
+* [`modules/shared/home-manager.nix`](../modules/shared/home-manager.nix)
 
 ### 8. Optional: Setup secrets
 If you are using the starter with secrets, there are a few additional steps.
@@ -314,7 +261,7 @@ Finally, alter your system with this command:
 nix run .#build-switch
 ```
 > [!CAUTION]
-> `~/.zshrc` will be replaced with the [`zsh` configuration](https://github.com/dustinlyons/nixos-config/blob/main/templates/starter/modules/shared/home-manager.nix#L8) from this repository. Make sure this is what you want.
+> `~/.zshrc` will be replaced with the [`zsh` configuration](../modules/shared/home-manager.nix) from this repository. Make sure this is what you want.
 
 AquaSKK's Japanese-input shortcut is configured in `modules/shared/config/aquaskk/keymap.conf`.
 Both `Ctrl+J` and `Ctrl+;` activate Japanese input. Home Manager installs this file
@@ -427,46 +374,26 @@ Before generating your first build, these keys must exist in your `~/.ssh` direc
 
 Run one of these commands:
 
-##### Copy keys from USB drive
-This command auto-detects a USB drive connected to the current system.
-> Keys must be named `id_ed25519` and `id_ed25519_agenix`.
-```sh
-sudo nix run --extra-experimental-features 'nix-command flakes' github:dustinlyons/nixos-config#copy-keys
-```
-
-##### Create new keys
-```sh
-sudo nix run --extra-experimental-features 'nix-command flakes' github:dustinlyons/nixos-config#create-keys
-```
-
-##### Check existing keys
-If you're rolling your own, just check they are installed correctly.
-```sh
-sudo nix run --extra-experimental-features 'nix-command flakes' github:dustinlyons/nixos-config#check-keys
-```
+Keys must be named `id_ed25519` and `id_ed25519_agenix`. macOS has key helpers
+(`nix run .#copy-keys`, `.#create-keys`, `.#check-keys`); on NixOS place both
+files in `~/.ssh` manually.
 
 ### 3. Install configuration
-#### Pick your template
-
 > [!IMPORTANT]
 > For Nvidia cards, select the second option, `nomodeset`, when booting the installer, or you will see a blank screen.
 
+> [!WARNING]
+> The NixOS host in this repository is still a template: `hosts/nixos/default.nix`
+> and `modules/nixos/disk-config.nix` contain `%HOST%`, `%INTERFACE%`, and
+> `%DISK%` placeholders. `nixosConfigurations.*` cannot evaluate until they are
+> replaced with the real hostname, interface, and disk. There is no `install` app.
+
 > [!CAUTION]
-> Running this will reformat your drive to the `ext4` filesystem.
+> `disko` reformats the target drive to `ext4`.
 
-**Simple**
-* Great for beginners, enables you to get started quickly and test out Nix.
-* Forgoing secrets means you must configure apps that depend on keys or passwords yourself.
-* You can always add secrets later.
 ```sh
-sudo nix run --extra-experimental-features 'nix-command flakes' github:dustinlyons/nixos-config#install
-```
-
-**With secrets**
-* Choose this to add more moving parts for a 100% declarative configuration.
-* This template offers you a place to keep passwords, private keys, etc. *as part of your configuration*.
-```sh
-sudo nix run --extra-experimental-features 'nix-command flakes' github:dustinlyons/nixos-config#install-with-secrets
+# after replacing the placeholders, from a NixOS installer with disko:
+sudo SSH_AUTH_SOCK=$SSH_AUTH_SOCK nix run .#build-switch
 ```
 
 ### 4. Set user password
@@ -547,7 +474,10 @@ in
 
 Finally, I'd commit all changes to the [`nix-secrets`](https://github.com/dustinlyons/nix-secrets-example) repository, go back to my `nixos-config` and run `nix flake update` to update the lock file.
 
-The secret is now ready to use. Here's an [example](https://github.com/dustinlyons/nixos-config/blob/3b95252bc6facd7f61c6c68ceb1935481cb6b457/nixos/secrets.nix#L28) from my configuration. In the end, this creates a symlink to a decrypted file in the Nix Store that reflects my original file.
+The secret is now ready to use. `modules/darwin/secrets.nix` and
+`modules/nixos/secrets.nix` show how this repository references an `.age` file.
+In the end, this creates a symlink to a decrypted file in the Nix Store that
+reflects your original file.
 
 ## Making changes
 With Nix, changes to your system are made by 
@@ -582,7 +512,7 @@ This configuration has been tested and confirmed to work on the following platfo
 - macOS Sonoma VMs inside Parallels on macOS
 
 ### Feedback and Questions
-Have feedback or questions? Feel free to use the [discussion forum](https://github.com/dustinlyons/nixos-config/discussions).
+Open an issue at <https://github.com/reoring/nixos-config/issues>.
 
 ### Contributing
 Interested in contributing to this project? Here's how you can help:
@@ -616,16 +546,5 @@ Interested in contributing to this project? Here's how you can help:
 | **Screenshot Software**     | flameshot                                       |
 
 ### License
-This project is released under the [BSD-3-Clause license](https://github.com/dustinlyons/nixos-config/blob/main/LICENSE).
+Derived from [dustinlyons/nixos-config](https://github.com/dustinlyons/nixos-config), BSD-3-Clause. This repository ships no LICENSE file of its own.
 
-### Support
-Did you find my project useful? Your support is appreciated.
-
-
-<a href="https://www.buymeacoffee.com/dustinlyons1" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
-
-### Stars
-
-> "All we have to decide is what to do with the time that is given us." - J.R.R. Tolkien
-
-[![Star History Chart](https://api.star-history.com/svg?repos=dustinlyons/nixos-config&type=Date)](https://star-history.com/#dustinlyons/nixos-config&Date)

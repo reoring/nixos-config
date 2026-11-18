@@ -1,5 +1,5 @@
 {
-  description = "Starter Configuration with secrets for MacOS and NixOS";
+  description = "reoring's Nix configuration for macOS (nix-darwin) and NixOS";
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     agenix.url = "github:ryantm/agenix";
@@ -54,9 +54,9 @@
       darwinSystems = [ "aarch64-darwin" "x86_64-darwin" ];
       forAllSystems = f: nixpkgs.lib.genAttrs (linuxSystems ++ darwinSystems) f;
       
-      # Define overlays
+      # Input-derived overlays only. Local files under ./overlays are auto-loaded
+      # by modules/shared/default.nix, so they must not also be listed here.
       overlays = [
-        (import ./overlays/porter.nix)
         emacs-overlay.overlays.default
         # oh-my-pi (`omp` coding agent)
         oh-my-pi.overlays.default
@@ -81,11 +81,6 @@
       mkLinuxApps = system: {
         "apply" = mkApp "apply" system;
         "build-switch" = mkApp "build-switch" system;
-        "copy-keys" = mkApp "copy-keys" system;
-        "create-keys" = mkApp "create-keys" system;
-        "check-keys" = mkApp "check-keys" system;
-        "install" = mkApp "install" system;
-        "install-with-secrets" = mkApp "install-with-secrets" system;
       };
       mkDarwinApps = system: {
         "apply" = mkApp "apply" system;
