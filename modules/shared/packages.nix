@@ -61,6 +61,7 @@ with pkgs; [
   jetbrains-mono
   jq
   ripgrep
+  ast-grep
   tree
   tmux
   unrar
