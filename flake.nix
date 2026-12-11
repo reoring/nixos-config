@@ -40,7 +40,7 @@
     # default branch carries unreleased commits, and the binary's own
     # `omp update` refuses to run under Nix, so bumps here are the only path.
     oh-my-pi = {
-      url = "github:can1357/oh-my-pi/v19.3.0";
+      url = "github:can1357/oh-my-pi/v19.4.0";
     };
     disko = {
       url = "github:nix-community/disko";
