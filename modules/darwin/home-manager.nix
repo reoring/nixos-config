@@ -27,6 +27,8 @@ in
     enable = true;
     brews = [
       "herdr"
+      # Local Apple-silicon inference engine; incoai/homebrew-tap (nix-homebrew).
+      "incoai/tap/splash"
     ];
     casks = pkgs.callPackage ./casks.nix {};
     onActivation = {

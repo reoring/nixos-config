@@ -32,6 +32,10 @@
       url = "github:nikitabobko/homebrew-tap";
       flake = false;
     };
+    homebrew-incoai-tap = {
+      url = "github:incoai/homebrew-tap";
+      flake = false;
+    };
     # `omp` coding agent. Tracked by release tag: upstream releases daily, the
     # default branch carries unreleased commits, and the binary's own
     # `omp update` refuses to run under Nix, so bumps here are the only path.
@@ -47,7 +51,7 @@
       flake = false;
     };
   };
-  outputs = { self, darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-nikitabobko-tap, home-manager, nixpkgs, emacs-overlay, oh-my-pi, disko, agenix, secrets } @inputs:
+  outputs = { self, darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-nikitabobko-tap, homebrew-incoai-tap, home-manager, nixpkgs, emacs-overlay, oh-my-pi, disko, agenix, secrets } @inputs:
     let
       user = "reoring";
       linuxSystems = [ "x86_64-linux" "aarch64-linux" ];
@@ -112,6 +116,7 @@
                   "homebrew/homebrew-core" = homebrew-core;
                   "homebrew/homebrew-cask" = homebrew-cask;
                   "nikitabobko/homebrew-tap" = homebrew-nikitabobko-tap;
+                  "incoai/homebrew-tap" = homebrew-incoai-tap;
                 };
                 # tapはNixで宣言的に管理（rootでrsyncされた
                 # tapを brew が触って Permission denied になるのを防ぐ）
