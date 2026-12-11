@@ -2,7 +2,6 @@
 
 let
   user = "reoring";
-  omniwmSettings = ../shared/config/omniwm/settings.toml;
   # Define the content of your file as a derivation
   myEmacsLauncher = pkgs.writeScript "emacs-launcher.command" ''
     #!/bin/sh
@@ -140,13 +139,12 @@ in
           '';
           
           restoreOmniWMSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
-            source="${omniwmSettings}"
-            shellSource="${../shared/config/omniwm/shell}"
+            configSource="${../shared/config/omniwm}"
             directory="$HOME/.config/omniwm"
-            target="$directory/settings.toml"
 
-            if ! ${pkgs.diffutils}/bin/cmp -s "$source" "$target" ||
-               ! ${pkgs.diffutils}/bin/diff -qr "$shellSource" "$directory/shell" >/dev/null 2>&1; then
+            if ! ${pkgs.diffutils}/bin/cmp -s "$configSource/settings.luau" "$directory/settings.luau" ||
+               ! ${pkgs.diffutils}/bin/cmp -s "$configSource/init.luau" "$directory/init.luau" ||
+               ! ${pkgs.diffutils}/bin/diff -qr "$configSource/shell" "$directory/shell" >/dev/null 2>&1; then
               restartOmniWM=false
               if /usr/bin/pgrep -x OmniWM >/dev/null; then
                 restartOmniWM=true
@@ -156,9 +154,11 @@ in
                 $DRY_RUN_CMD cp -R "$directory" "$directory.backup-before-nix-$(date +%Y%m%d-%H%M%S)"
               fi
               $DRY_RUN_CMD mkdir -p "$directory"
-              $DRY_RUN_CMD cp "$source" "$target"
-              $DRY_RUN_CMD chmod 600 "$target"
-              $DRY_RUN_CMD cp -R "$shellSource/." "$directory/shell"
+              for file in settings.luau init.luau; do
+                $DRY_RUN_CMD cp "$configSource/$file" "$directory/$file"
+                $DRY_RUN_CMD chmod 600 "$directory/$file"
+              done
+              $DRY_RUN_CMD cp -R "$configSource/shell/." "$directory/shell"
               $DRY_RUN_CMD chmod -R u+w "$directory/shell"
               if [ "$restartOmniWM" = true ]; then
                 $DRY_RUN_CMD /usr/bin/open -a OmniWM

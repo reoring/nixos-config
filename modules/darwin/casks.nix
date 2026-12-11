@@ -46,8 +46,10 @@ _:
   "karabiner-elements"
 
   # WindowManager
-  # Managed by Nix in modules/darwin/packages.nix; do not also install the
-  # cask, the two bundles conflict on the bundle identifier.
+  # AeroSpace is managed by Nix in modules/darwin/packages.nix; do not also
+  # install its cask, the two bundles conflict on the bundle identifier.
+  # OmniWM updates itself (auto_updates), so brew leaves the installed version.
+  "omniwm"
 
   # Password Management
   "1password"

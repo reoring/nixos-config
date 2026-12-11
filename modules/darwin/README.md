@@ -13,23 +13,30 @@
 ## OmniWM and Karabiner
 
 - `../shared/config/karabiner/karabiner.edn` is the Goku source. Home Manager
-  compiles it after linking the configuration, so rebuilding keeps the OmniWM
-  shortcuts rather than replacing them with the old AeroSpace-only rules.
-- Right Command supplies Shiftless Hyper (Control + Option + Command).
-  Hyper + `qwertasdfgzxcvb` switches workspaces 1–15; adding either Shift moves
-  the focused window. Hyper + M toggles the workspace bar, and Left Option +
-  H/L focuses columns. The Hyper mapping and OmniWM rules exclude Parallels.
+  compiles it after linking the configuration, so rebuilding keeps the Hyper
+  mapping rather than replacing it with the old AeroSpace-only rules.
+- Right Command supplies Shiftless Hyper (Control + Option + Command); the
+  mapping excludes Parallels. OmniWM's `init.luau` binds the workspace grid of
+  the tpx1 Hyprland setup: Hyper + `qwert`/`asdfg`/`zxcvb` switches to 1–15,
+  `yuiop` to 16–20 and `;` to 25, all on the Main display. Hyper + `1`…`0`
+  opens parking workspaces 99…90 on the Secondary display, or 11…20 when only
+  one display is connected. Adding either Shift moves the focused window there
+  and follows it. Hyper + M toggles the workspace bar.
+- Left Option + H/J/K/L moves focus left/down/up/right (tpx1: Super +
+  H/J/K/L), crossing to the adjacent display at a layout edge. An OmniWM app
+  rule passes these keys through to Parallels.
 - `../shared/config/karabiner/mistel-devices.json` supplies left/right
   Option ↔ Command simple modifications for both Mistel Air One Wireless
   interfaces (`1241:1360`). They are merged into the Default profile after Goku,
   preserving other devices. With this swap, physical Right Alt supplies Hyper.
-- `../shared/config/omniwm/` contains the writable runtime settings and shell
-  assets. Activation backs up the existing directory before copying changes.
-  A running OmniWM is quit before copying and reopened afterward to prevent it
-  from writing its old settings over the restored files.
-- OmniWM must already be installed at `/Applications/OmniWM.app`; IPC must stay
-  enabled for the Karabiner shell commands. macOS accessibility permissions
-  remain machine-local.
+- `../shared/config/omniwm/` holds `settings.luau`, `init.luau` and the shell
+  assets. `settings.luau` ranks the DELL U4021QW above the built-in display, so
+  the external display is Main while connected. Activation backs up the
+  existing directory before copying changes. A running OmniWM is quit before
+  copying and reopened afterward to prevent it from writing its old settings
+  over the restored files.
+- OmniWM is the `omniwm` cask and updates itself; IPC stays enabled for
+  `omniwmctl`. macOS accessibility permissions remain machine-local.
 
 Validate Goku output without changing the active configuration:
 
