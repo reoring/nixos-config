@@ -73,3 +73,68 @@ wm.keymap.set("Left Option+H", wm.cmd.focus("left"))
 wm.keymap.set("Left Option+J", wm.cmd.focus("down"))
 wm.keymap.set("Left Option+K", wm.cmd.focus("up"))
 wm.keymap.set("Left Option+L", wm.cmd.focus("right"))
+
+-- Floating desktop: windows on workspace 25 (Hyper + ;) float like a plain
+-- macOS desktop. A window that leaves it is tiled again if this script floated
+-- it; windows that float for other reasons (dialogs, app rules) stay floating.
+local FLOAT_WORKSPACE = "25"
+local FLOATED_KEY = "floatws.ids" -- window IDs floated here; valid while OmniWM runs
+
+local function floatedIds(): { string }
+    return wm.store.get(FLOATED_KEY) or {}
+end
+
+local function findWindow(rows: { ConfigWindowRow }?, id: string): ConfigWindowRow?
+    for _, row in rows or {} do
+        if row.id == id then return row end
+    end
+    return nil
+end
+
+local function floatWindow(row: ConfigWindowRow)
+    if row.floating or row.minimized or row.fullscreen then return end
+    wm.dispatch("window", "toggle-floating", row.id)
+    local ids = floatedIds()
+    if not table.find(ids, row.id) then
+        table.insert(ids, row.id)
+        while #ids > 64 do table.remove(ids, 1) end
+        wm.store.set(FLOATED_KEY, ids)
+    end
+end
+
+local function forgetWindow(id: string): boolean
+    local ids = floatedIds()
+    local index = table.find(ids, id)
+    if not index then return false end
+    table.remove(ids, index)
+    wm.store.set(FLOATED_KEY, ids)
+    return true
+end
+
+wm.on("window.open", function(e: ConfigWindowEdge)
+    local row = findWindow(e.windows, e.id)
+    if row then floatWindow(row) end
+end, { filter = { workspace = FLOAT_WORKSPACE }, reads = { "windows" } })
+
+-- The workspace filter matches the destination only, so leaving is checked here.
+wm.on("window.move_to_workspace", function(e: ConfigWindowEdge)
+    local row = findWindow(e.windows, e.id)
+    if not row then return end
+    if e.workspaceName == FLOAT_WORKSPACE then
+        floatWindow(row)
+    elseif e.previousWorkspaceName == FLOAT_WORKSPACE and forgetWindow(e.id) and row.floating then
+        wm.dispatch("window", "toggle-floating", e.id)
+    end
+end, { reads = { "windows" } })
+
+wm.on("window.close", function(e: ConfigWindowEdge)
+    forgetWindow(e.id)
+end)
+
+-- Windows already on the workspace (opened before this script loaded) float
+-- when it is shown.
+wm.on("workspace.active", function(e: ConfigWorkspaceEvent)
+    for _, row in e.windows or {} do
+        if row.workspace == FLOAT_WORKSPACE then floatWindow(row) end
+    end
+end, { filter = { workspace = FLOAT_WORKSPACE }, reads = { "windows" } })

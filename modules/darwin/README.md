@@ -25,6 +25,9 @@
 - Left Option + H/J/K/L moves focus left/down/up/right (tpx1: Super +
   H/J/K/L), crossing to the adjacent display at a layout edge. An OmniWM app
   rule passes these keys through to Parallels.
+- Workspace 25 (Hyper + `;`) is a floating desktop: windows that open there or
+  move there float, and a window `init.luau` floated is tiled again when it
+  moves to another workspace.
 - `../shared/config/karabiner/mistel-devices.json` supplies left/right
   Option ↔ Command simple modifications for both Mistel Air One Wireless
   interfaces (`1241:1360`). They are merged into the Default profile after Goku,
