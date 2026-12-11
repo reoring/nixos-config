@@ -1,11 +1,17 @@
 --!strict
 local settings: OmniWMSettings = {
     appRules = {
-        -- The Windows VM gets Left Option + H/J/K/L (init.luau focus keys).
+        -- The Windows VM gets the init.luau Left Option keys (focus, layout cycle).
         {
             bundleId = "com.parallels.desktop.console",
             id = "4D7425B1-6922-4E49-80D3-BA74192BE737",
-            passThrough = { "Left Option+H", "Left Option+J", "Left Option+K", "Left Option+L" },
+            passThrough = {
+                "Left Option+H",
+                "Left Option+J",
+                "Left Option+K",
+                "Left Option+L",
+                "Left Option+Command+L",
+            },
         },
         {
             bundleId = "com.openai.codex",
@@ -1660,7 +1666,7 @@ local settings: OmniWMSettings = {
         },
         {
             id = "E8F00967-8668-4E85-9374-653597F9D8E5",
-            layoutType = "default",
+            layoutType = "niri",
             monitorAssignment = {
                 type = "main",
             },
