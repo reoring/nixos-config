@@ -321,7 +321,9 @@ mkdir -p ~/.local/bin
 ln -s ~/nixos-config/tools/herdr-ime-updater/update.py ~/.local/bin/herdr-ime-update
 ```
 
-Requires Python 3.11+, Git, Xcode, Rust 1.95.0 (via rustup), and Zig 0.16.0.
+Requires Python 3.11+, Git, Xcode, Rust 1.95.0 (via rustup), and Zig 0.16.0
+(the profile's `zig` is newer; use `ZIG=$(nix build --no-link --print-out-paths
+--inputs-from . nixpkgs#zig_0_16)/bin/zig`).
 Use `--toolchain VERSION` or the `ZIG` environment variable if a future release
 requires newer tools. `--app PATH` selects an existing bundle instead of
 `/Applications/Herdr.app`. Do not run with sudo.
