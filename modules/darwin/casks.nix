@@ -54,6 +54,10 @@ _:
   # Password Management
   "1password"
 
+  # Encryption (Cryptomator mounts vaults through FUSE-T)
+  "cryptomator"
+  "fuse-t"
+
   # Network
   # Tailscale: use the Mac App Store version. The tailscale-app cask (pkg)
   # refuses to install next to it, and two installs conflict on routing/DNS.
