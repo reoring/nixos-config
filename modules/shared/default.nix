@@ -10,8 +10,7 @@
     };
 
     overlays =
-      # Auto-load local overlay files under /overlays. Input-derived overlays
-      # (emacs-overlay, oh-my-pi) live in flake.nix and are not repeated here.
+      # Auto-load local overlays here; flake.nix adds input-derived overlays.
       let path = ../../overlays; in with builtins;
       map (n: import (path + ("/" + n)))
           (filter (n: match ".*\\.nix" n != null ||

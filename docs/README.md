@@ -279,28 +279,15 @@ hand Control keys to the input method, which is what
 
 #### Updating `omp` (the oh-my-pi coding agent)
 
-`omp` is built from the `oh-my-pi` flake input and installed through
-`modules/darwin/packages.nix`. The binary detects that it lives in the Nix store,
-so `omp update` refuses to run and prints this config's path instead:
-
-```
-This installation is managed by Nix and cannot update itself.
-Update the flake input or profile that provides omp, then rebuild.
-```
-
-The input is pinned to a release tag (`github:can1357/oh-my-pi/<tag>`, see the
-`oh-my-pi` input in `flake.nix`), so upgrading is an explicit two-step change in
-this repository:
+Install the [official standalone binary](https://github.com/can1357/oh-my-pi#install)
+in `~/.local/bin` so `omp` can update itself independently of Nix:
 
 ```sh
-$EDITOR flake.nix                              # bump the tag, e.g. oh-my-pi/v18.23.0
-nix flake update oh-my-pi && nix run .#build-switch
+curl -fsSL https://omp.sh/install | sh
 ```
 
-Pinning by tag is deliberate: upstream releases almost daily and the default
-branch carries unreleased commits, so `nix flake update` (all inputs) leaves the
-`omp` version untouched. Check [releases](https://github.com/can1357/oh-my-pi/releases)
-for the current tag, and confirm after activation with `omp --version`.
+For subsequent releases, run `omp update` and restart `omp`. No system rebuild
+is needed.
 
 #### Updating Herdr with the IME Control-key fix (Apple Silicon macOS)
 

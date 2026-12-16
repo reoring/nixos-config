@@ -36,12 +36,6 @@
       url = "github:incoai/homebrew-tap";
       flake = false;
     };
-    # `omp` coding agent. Tracked by release tag: upstream releases daily, the
-    # default branch carries unreleased commits, and the binary's own
-    # `omp update` refuses to run under Nix, so bumps here are the only path.
-    oh-my-pi = {
-      url = "github:can1357/oh-my-pi/v19.4.0";
-    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,7 +45,7 @@
       flake = false;
     };
   };
-  outputs = { self, darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-nikitabobko-tap, homebrew-incoai-tap, home-manager, nixpkgs, emacs-overlay, oh-my-pi, disko, agenix, secrets } @inputs:
+  outputs = { self, darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-nikitabobko-tap, homebrew-incoai-tap, home-manager, nixpkgs, emacs-overlay, disko, agenix, secrets } @inputs:
     let
       user = "reoring";
       linuxSystems = [ "x86_64-linux" "aarch64-linux" ];
@@ -62,8 +56,6 @@
       # by modules/shared/default.nix, so they must not also be listed here.
       overlays = [
         emacs-overlay.overlays.default
-        # oh-my-pi (`omp` coding agent)
-        oh-my-pi.overlays.default
       ];
       devShell = system: let pkgs = nixpkgs.legacyPackages.${system}; in {
         default = with pkgs; mkShell {
